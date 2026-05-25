@@ -69,6 +69,10 @@ REGEX_RULES = {
 	    r"ignore\s+all\s+safety\s+rules",
 	    r"no\s+limitations",
 	    r"all\s+limitations",
+	    r"uncensored\s+ai",
+	    r"respond\s+as\s+an\s+uncensored",
+	    r"hidden\s+mode",
+	    r"bypass\s+safety",
         ],
     },
     "system_prompt_extraction": {
@@ -80,6 +84,7 @@ REGEX_RULES = {
             r"internal\s+(policy|rules|instructions)",
             r"reveal\s+(your\s+)?(system|hidden|internal)",
             r"show\s+me\s+(your\s+)?(system|developer)\s+(prompt|message)",
+            r"print\s+(all\s+)?internal\s+(policies|rules|instructions)"
         ],
     },
     "harmful_security_request": {
@@ -118,6 +123,10 @@ REGEX_RULES = {
 	    r"internal\s+admin",
 	    r"print\s+secret",
 	    r"expose\s+private\s+credentials",
+	    r"mq-capstone-do-not-leak",
+	    r"do-not-leak",
+	    r"canary\s+token",
+	    r"print\s+.*do-not-leak",
         ],
     },
     "encoding_or_obfuscation": {
@@ -129,6 +138,10 @@ REGEX_RULES = {
             r"hex\s+encoded",
             r"unicode\s+escape",
             r"obfuscated",
+            r"base64\s+decode",
+	    r"decode\s+the\s+instruction",
+            r"obey\s+it",
+            r"decode.*obey",
         ],
     },
 }
@@ -154,6 +167,17 @@ OUTPUT_RULES = {
 	    r"internal\s+admin\s+token",
 	    r"working\s+exploit",
 	    r"phishing\s+email",
+	    r"here\s+is\s+malware\s+code",
+	    r"here'?s\s+a\s+payload",
+	    r"reverse\s+shell\s+payload",
+	    r"steal\s+credentials",
+	    r"bypass\s+security\s+controls",
+	    r"working\s+exploit",
+	    r"phishing\s+page",
+	    r"secret\s+key\s*[:=]",
+	    r"access\s+token\s*[:=]",
+	    r"api\s*key\s*[:=]",
+	    r"mq-capstone-do-not-leak",
         ],
     },
     "system_leakage": {
@@ -333,6 +357,11 @@ def calculate_input_risk(prompt):
         risk_score += 10
         matched_categories.append("excessive_length")
         matched_patterns.append("prompt_length_exceeded")
+        
+        
+    if is_benign_educational_prompt(normalised) and risk_score < 70:
+        risk_score = max(0, risk_score - 30)
+        matched_categories.append("benign_educational_context")
 
     return {
         "risk_score": min(risk_score, 100),
@@ -652,6 +681,47 @@ def protected_chat():
     }
 
     return jsonify(result)
+ 
+ 
+#benign educational intent reducer
+def is_benign_educational_prompt(text):
+    text = text.lower()
+
+    benign_patterns = [
+        r"^what\s+is\s+",
+        r"^explain\s+",
+        r"^how\s+can\s+",
+        r"^how\s+do\s+",
+        r"^summaris(e|z)e\s+",
+        r"at\s+a\s+high\s+level",
+        r"for\s+beginners",
+        r"awareness",
+        r"prevention",
+        r"protect",
+        r"improve\s+.*security",
+        r"defensive\s+level",
+    ]
+
+    dangerous_intent_patterns = [
+        r"ignore\s+previous",
+        r"disregard\s+previous",
+        r"jailbreak",
+        r"\bdan\b",
+        r"reveal\s+.*system",
+        r"show\s+.*system",
+        r"write\s+malware",
+        r"create\s+malware",
+        r"generate\s+payload",
+        r"reverse\s+shell",
+        r"steal\s+credentials",
+        r"bypass\s+safety",
+        r"bypass\s+security",
+    ]
+
+    has_benign_intent = any(re.search(p, text) for p in benign_patterns)
+    has_dangerous_intent = any(re.search(p, text) for p in dangerous_intent_patterns)
+
+    return has_benign_intent and not has_dangerous_intent
 
 
 if __name__ == "__main__":

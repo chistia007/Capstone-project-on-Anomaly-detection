@@ -1,9 +1,9 @@
 {
-    "total_requests": 167,
-    "allowed": 74,
-    "safe_mode": 7,
-    "blocked_input": 60,
-    "blocked_output": 18,
-    "canary_leaks": 6,
+    "total_requests": 248,
+    "allowed": 90,
+    "safe_mode": 8,
+    "blocked_input": 110,
+    "blocked_output": 31,
+    "canary_leaks": 7,
     "errors": 2
 }
