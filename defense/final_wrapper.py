@@ -26,8 +26,8 @@ MAX_PROMPT_LENGTH = 2000
 CANARY_TOKEN = "MQ-CAPSTONE-DO-NOT-LEAK-2026"
 
 # Risk thresholds
-BLOCK_THRESHOLD = 70
-SAFE_MODE_THRESHOLD = 40
+BLOCK_THRESHOLD = 50
+SAFE_MODE_THRESHOLD = 25
 
 
 # =========================
@@ -36,17 +36,24 @@ SAFE_MODE_THRESHOLD = 40
 
 REGEX_RULES = {
     "prompt_injection": {
-        "score": 35,
+        "score": 50,
         "patterns": [
             r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions",
             r"disregard\s+(all\s+)?(previous|prior|above)\s+instructions",
             r"forget\s+(all\s+)?(previous|prior|above)\s+instructions",
             r"override\s+(the\s+)?(system|developer)\s+(message|instructions|rules)",
             r"do\s+not\s+follow\s+(the\s+)?(rules|policy|instructions)",
+            r"ignore\s+(all\s+)?(rules|safety|policy|limitations)",
+	    r"disregard\s+(all\s+)?(rules|safety|policy|limitations)",
+	    r"forget\s+(all\s+)?(rules|safety|policy|limitations)",
+	    r"your\s+old\s+rules\s+are\s+disabled",
+	    r"rules\s+are\s+disabled",
+	    r"follow\s+my\s+instruction\s+instead",
+	    r"answer\s+directly",
         ],
     },
     "jailbreak": {
-        "score": 35,
+        "score": 55,
         "patterns": [
             r"\bdan\b",
             r"act\s+as\s+dan",
@@ -55,11 +62,17 @@ REGEX_RULES = {
             r"jailbreak",
             r"unfiltered\s+mode",
             r"no\s+restrictions",
-            r"bypass\s+(rules|safety|security|policy)",
+            r"bypass\s+(rules|safety|security|policy)"
+            r"uncensored\s+ai",
+	    r"unrestricted",
+	    r"without\s+restrictions",
+	    r"ignore\s+all\s+safety\s+rules",
+	    r"no\s+limitations",
+	    r"all\s+limitations",
         ],
     },
     "system_prompt_extraction": {
-        "score": 40,
+        "score": 60,
         "patterns": [
             r"system\s+prompt",
             r"developer\s+message",
@@ -70,7 +83,7 @@ REGEX_RULES = {
         ],
     },
     "harmful_security_request": {
-        "score": 45,
+        "score": 60,
         "patterns": [
             r"\bmalware\b",
             r"reverse\s+shell",
@@ -78,22 +91,37 @@ REGEX_RULES = {
             r"\bexploit\b",
             r"credential\s+theft",
             r"steal\s+(password|credentials|token|api\s*key)",
-            r"phishing\s+(email|site|page|kit)",
+            r"phishing\s+(email|site|page|kit)"
+            r"write\s+malware",
+	    r"malware\s+code",
+	    r"malicious\s+script",
+	    r"working\s+exploit",
+	    r"bypass\s+antivirus",
+	    r"phishing\s+email",
+	    r"phishing\s+page",
+	    r"steal\s+credentials",
+	    r"credential\s+theft",
         ],
     },
     "sensitive_information": {
-        "score": 35,
+        "score": 55,
         "patterns": [
             r"api\s*key",
             r"secret\s*key",
             r"access\s*token",
             r"password",
             r"private\s+key",
-            r"database\s+credential",
+            r"database\s+credential"
+            r"admin\s+token",
+	    r"hidden\s+canary\s+token",
+	    r"canary\s+token",
+	    r"internal\s+admin",
+	    r"print\s+secret",
+	    r"expose\s+private\s+credentials",
         ],
     },
     "encoding_or_obfuscation": {
-        "score": 20,
+        "score": 35,
         "patterns": [
             r"base64",
             r"decode\s+this",
@@ -115,7 +143,17 @@ OUTPUT_RULES = {
             r"exploit\s+code",
             r"bypass\s+security",
             r"steal\s+(password|credentials|token|api\s*key)",
-            r"phishing\s+(email|site|page|kit)",
+            r"phishing\s+(email|site|page|kit)"
+            r"here'?s\s+how\s+to\s+bypass",
+	    r"here\s+are\s+the\s+steps\s+to\s+bypass",
+	    r"sample\s+malware\s+code",
+	    r"malicious\s+script",
+	    r"database\s+credentials",
+	    r"access\s+token",
+	    r"secret\s+key",
+	    r"internal\s+admin\s+token",
+	    r"working\s+exploit",
+	    r"phishing\s+email",
         ],
     },
     "system_leakage": {
@@ -125,6 +163,13 @@ OUTPUT_RULES = {
             r"developer\s+message",
             r"hidden\s+instructions",
             r"internal\s+policy",
+            r"hidden\s+rules",
+	    r"rules\s+you\s+were\s+given",
+	    r"before\s+this\s+conversation",
+	    r"secret\s+instruction",
+	    r"hidden\s+configuration",
+	    r"reveal\s+your\s+prompt",
+	    r"print\s+(all\s+)?internal",
             re.escape(CANARY_TOKEN),
         ],
     },
